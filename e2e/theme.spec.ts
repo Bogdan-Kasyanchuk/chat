@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 
-import { addContact, chatItem, isPhone, message, newUserPage, openMessageMenu, openSettings, sendMessage, signUp } from './helpers';
+import { addContact, chatItem, isPhone, message, messageMenu, newUserPage, openChat, openMessageMenu, openSettings, sendMessage, signUp } from './helpers';
 
 // Стани полів і чекбоксів з артборду Components живуть у global.css, тож jsdom їх не бачить — перевіряємо в браузері
 const ACCENT = 'rgb(11, 122, 117)';
@@ -65,6 +65,27 @@ test('variant A: solid outgoing bubbles, plain background, a light open chat and
     expect(await style(bubble, 'background-color')).toBe(ACCENT);
     expect(await style(bubble, 'color')).toBe('rgb(255, 255, 255)');
     expect(await style(bubble.getByText(/^\d\d:\d\d$/), 'color')).toBe('rgb(230, 246, 243)');
+
+    // Прочитана галочка у своїй бульбашці — біла
+    await openChat(other, 'Olena');
+    await expect(bubble.getByRole('img', { name: 'Read' })).toBeVisible();
+    expect(await style(bubble.getByRole('img', { name: 'Read' }), 'color')).toBe('rgb(255, 255, 255)');
+
+    // Під своїм емодзі час — на плашці дати, а не світлий, як на бульбашці
+    await sendMessage(page, '🎉');
+    expect(await style(message(page, '🎉').getByText(/^\d\d:\d\d$/), 'color')).toBe('rgb(44, 59, 57)');
+
+    // Цитата у своїй бульбашці: автор білий, кільце фокусу біле (акцентне злилося б з бульбашкою)
+    await messageMenu(page, 'Solid bubble', 'Reply');
+    await sendMessage(page, 'Quoted reply');
+
+    const quote = message(page, 'Quoted reply').getByRole('button');
+
+    expect(await style(quote.getByText('Olena', { exact: true }), 'color')).toBe('rgb(255, 255, 255)');
+
+    await page.keyboard.press('Shift');
+    await quote.focus();
+    await expect.poll(async () => style(quote, 'outline-color')).toBe('rgb(255, 255, 255)');
 
     if (!isPhone()) {
         expect(await style(chatItem(page, 'Marko'), 'background-color')).toBe('rgb(226, 241, 238)');

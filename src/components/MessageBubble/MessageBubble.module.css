@@ -152,6 +152,11 @@
         &::before {
             background-color: var(--chat-bubble-out-text);
         }
+
+        /* Кільце фокусу Mantine — акцент, тобто колір самої бульбашки: на своїй бульбашці воно біле */
+        &:focus-visible {
+            outline-color: var(--chat-bubble-out-text);
+        }
     }
 }
 

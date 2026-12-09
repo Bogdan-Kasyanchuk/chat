@@ -87,6 +87,40 @@ test('the message under an open context menu is marked until the menu closes', a
     expect(trigger.hasAttribute('data-menu-open')).toBe(false);
 });
 
+// Меню одне на застосунок: відкрите з клавіатури на іншому повідомленні (Shift+F10) заміняє попереднє —
+// підсвічене лише останнє
+test('a context menu opened on another message moves the mark there', () => {
+    renderWithProviders(
+        <>
+            <MessageMenu
+                message={ makeMessage({ id: 'm1' as MessageView[ 'id' ] }) }
+                desktop
+                canSend
+                onAction={ vi.fn() }
+            >
+                <p>First</p>
+            </MessageMenu>
+            <MessageMenu
+                message={ makeMessage({ id: 'm2' as MessageView[ 'id' ], body: 'Second' }) }
+                desktop
+                canSend
+                onAction={ vi.fn() }
+            >
+                <p>Second</p>
+            </MessageMenu>
+        </>
+    );
+
+    const first = screen.getByText('First').parentElement as HTMLElement;
+    const second = screen.getByText('Second').parentElement as HTMLElement;
+
+    fireEvent.contextMenu(screen.getByText('First'));
+    fireEvent.contextMenu(screen.getByText('Second'));
+
+    expect(first.hasAttribute('data-menu-open')).toBe(false);
+    expect(second.hasAttribute('data-menu-open')).toBe(true);
+});
+
 test('MessageMenu opens on right click with every action for my message', async () => {
     const onAction = renderMenu({ desktop: true });
 

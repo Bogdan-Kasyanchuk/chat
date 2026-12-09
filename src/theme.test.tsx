@@ -98,7 +98,7 @@ describe('TOKENS', () => {
             '--chat-bubble-out-text': '#FFFFFF',
             '--chat-bubble-out-meta': '#E6F6F3',
             '--chat-bubble-out-tick': '#FFFFFF',
-            '--chat-quote-out': 'rgba(255, 255, 255, 0.16)',
+            '--chat-quote-out': 'rgba(0, 0, 0, 0.14)',
             '--chat-date-chip': '#CBD6D2',
             '--chat-active': '#E2F1EE',
             '--chat-active-text': '#16201F',
@@ -111,13 +111,29 @@ describe('TOKENS', () => {
             '--chat-bubble-out-text': '#FFFFFF',
             '--chat-bubble-out-meta': '#D9F0EC',
             '--chat-bubble-out-tick': '#FFFFFF',
-            '--chat-quote-out': 'rgba(255, 255, 255, 0.14)',
+            '--chat-quote-out': 'rgba(0, 0, 0, 0.14)',
             '--chat-date-chip': '#1C2728',
             '--chat-active': '#1F2C2D',
             '--chat-active-text': '#E6EDEC',
             '--chat-active-muted': '#93A4A1'
         });
         expect(Object.keys(TOKENS.light)).not.toContain('--chat-pattern');
+    });
+
+    // Цитата у своїй бульбашці: тло quote-out лягає на бульбашку, автор — колір тексту бульбашки, текст цитати —
+    // він же з прозорістю 0.85 (MessageBubble.module.css). Канвас дав білий 0.16 / 0.14 — 3.9 і 3.2; рішення
+    // власника 2026-12-09 — темніша підкладка
+    test.each([ 'light', 'dark' ] as const)('%s quote in an own bubble keeps 4.5:1', scheme => {
+        const t = TOKENS[ scheme ];
+        const toRgb = (hex: string) => [ 1, 3, 5 ].map(i => parseInt(hex.slice(i, i + 2), 16));
+        const toHex = (rgb: number[]) => `#${ rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('') }`;
+        const over = (top: number[], alpha: number, bottom: number[]) => top.map((v, i) => v * alpha + bottom[ i ] * (1 - alpha));
+        const [ r, g, b, a ] = (t[ '--chat-quote-out' ].match(/[\d.]+/g) ?? []).map(Number);
+        const quoteBg = over([ r, g, b ], a, toRgb(t[ '--chat-bubble-out' ]));
+        const author = toRgb(t[ '--chat-bubble-out-text' ]);
+
+        expect(contrastRatio(toHex(author), toHex(quoteBg))).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(toHex(over(author, 0.85, quoteBg)), toHex(quoteBg))).toBeGreaterThanOrEqual(4.5);
     });
 
     // Кільце фокусу поля з помилкою — dangerRing з об'єктів L / D у Chats.dc.html
@@ -287,7 +303,7 @@ describe('control sizes', () => {
         }
     });
 
-    test('checkboxes are 22px with radius 6, radios 20px with a 10px dot', () => {
+    test('checkboxes are 22px with radius 8, radios 20px with a 10px dot', () => {
         renderWithProviders(
             <>
                 <Checkbox label="Also delete" />
@@ -298,7 +314,7 @@ describe('control sizes', () => {
         const radio = screen.getByLabelText('Chime').closest('.mantine-Radio-root') as HTMLElement;
 
         expect(checkbox.style.getPropertyValue('--checkbox-size')).toBe(rem(22));
-        expect(checkbox.style.getPropertyValue('--checkbox-radius')).toBe(rem(6));
+        expect(checkbox.style.getPropertyValue('--checkbox-radius')).toBe(rem(8));
         expect(radio.style.getPropertyValue('--radio-size')).toBe(rem(20));
         expect(radio.style.getPropertyValue('--radio-icon-size')).toBe(rem(10));
         // Галочка на акценті: у темній темі акцент світлий, тож вона має колір on-accent, а не білий

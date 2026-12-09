@@ -35,6 +35,8 @@ import type { CSSVariablesResolver, MantineColorsTuple } from '@mantine/core';
 // Вигляд — варіант A «Solid outgoing bubbles» (канвас, грудень 2026; перемикач character у Chats.dc.html): тло
 // розмови без візерунка, вихідна бульбашка — суцільний акцент з білим текстом, час і галочки в ній —
 // --chat-bubble-out-meta і --chat-bubble-out-tick; відкритий чат у списку — світле тло --chat-active.
+// Цитата у своїй бульбашці — затемнення rgba(0, 0, 0, 0.14), а не біле 0.16 / 0.14 з канвасу: на білому
+// склі текст цитати (85% білого) мав 4.0:1 у світлій темі; рішення власника 2026-12-09, канвас оновлено так само.
 // Таблиця всіх токенів з ролями — розділ tokens на артборді Components; іконка помилки в toast (--chat-toast-danger)
 // і hover м'якої червоної кнопки (--chat-danger-soft-hover) додані разом з нею.
 const light = {
@@ -65,7 +67,7 @@ const light = {
     '--chat-bubble-out-tick': '#FFFFFF',
     '--chat-bubble-shadow': '0 1px 1.5px rgba(16, 32, 30, 0.10)',
     '--chat-quote-in': 'rgba(11, 122, 117, 0.08)',
-    '--chat-quote-out': 'rgba(255, 255, 255, 0.16)',
+    '--chat-quote-out': 'rgba(0, 0, 0, 0.14)',
     '--chat-tick': '#4D6662',
     '--chat-tick-read': '#0B7A75',
     '--chat-badge': '#0B7A75',
@@ -129,7 +131,7 @@ const dark: Record<ChatToken, string> = {
     '--chat-bubble-out-tick': '#FFFFFF',
     '--chat-bubble-shadow': '0 1px 1.5px rgba(0, 0, 0, 0.35)',
     '--chat-quote-in': 'rgba(79, 209, 197, 0.10)',
-    '--chat-quote-out': 'rgba(255, 255, 255, 0.14)',
+    '--chat-quote-out': 'rgba(0, 0, 0, 0.14)',
     '--chat-tick': '#9DB5B1',
     '--chat-tick-read': '#5FD9CC',
     '--chat-badge': '#3CC4B8',
@@ -327,7 +329,7 @@ const theme = createTheme({
             }
         }),
         Checkbox: Checkbox.extend({
-            vars: () => ({ root: { '--checkbox-size': rem(22), '--checkbox-radius': rem(6), '--checkbox-icon-color': 'var(--chat-on-accent)' } }),
+            vars: () => ({ root: { '--checkbox-size': rem(22), '--checkbox-radius': rem(8), '--checkbox-icon-color': 'var(--chat-on-accent)' } }),
             styles: { label: { fontSize: 'var(--mantine-font-size-md)' } }
         }),
         // Радіо 20: вибране — кільце 2 і крапка 10 кольору акценту на прозорому тлі (outline; кільце — global.css)

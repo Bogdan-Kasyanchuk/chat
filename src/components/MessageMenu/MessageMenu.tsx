@@ -1,6 +1,6 @@
 import { useLongPress } from '@mantine/hooks';
 import { useContextMenu } from 'mantine-contextmenu';
-import { type FC, type MouseEvent, type ReactNode, useState } from 'react';
+import { type FC, type MouseEvent, type ReactNode, useState, useSyncExternalStore } from 'react';
 
 import MessageActionsSheet from '@/components/MessageActionsSheet';
 import type { MessageView } from '@/types/chat';
@@ -38,6 +38,26 @@ const swallowNextContextMenu = () => {
     }, 1000);
 };
 
+// Контекстне меню одне на застосунок: id повідомлення, на якому його відкрили востаннє. Підсвітка рядка —
+// це id і видиме меню; нове меню на іншому повідомленні (клавіша меню, Shift+F10) переносить її туди
+let menuMessageId: string | null = null;
+const menuListeners = new Set<() => void>();
+
+const subscribeMenu = (listener: () => void) => {
+    menuListeners.add(listener);
+
+    return () => {
+        menuListeners.delete(listener);
+    };
+};
+
+const markMenuOpen = (id: string) => {
+    menuMessageId = id;
+    menuListeners.forEach(listener => {
+        listener();
+    });
+};
+
 // У режимі вибору правий клік не відкриває ні наше меню, ні браузерне
 const preventNativeMenu = (event: MouseEvent) => {
     event.preventDefault();
@@ -49,14 +69,9 @@ const preventNativeMenu = (event: MouseEvent) => {
 const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSend, disabled = false, onAction, children }) => {
     const { showContextMenu, isContextMenuVisible } = useContextMenu();
     const [ sheet, setSheet ] = useState<SheetState>('closed');
-    // Контекстне меню відкрите на цьому повідомленні: рядок підсвічується (артборд ContextMenu)
-    const [ menuOpen, setMenuOpen ] = useState(false);
-
-    // Меню одне на застосунок: щойно воно закрилось (пункт, Escape, клік повз), знімаємо підсвітку —
-    // під час рендеру, щоб наступне відкриття меню на іншому повідомленні не підсвітило й це
-    if (menuOpen && !isContextMenuVisible) {
-        setMenuOpen(false);
-    }
+    // Контекстне меню відкрите на цьому повідомленні: рядок підсвічується (артборд ContextMenu), доки меню видно
+    const menuHere = useSyncExternalStore(subscribeMenu, () => menuMessageId === message.id);
+    const menuOpen = menuHere && isContextMenuVisible;
 
     const items = availableActions(message, canSend).map(action => ({
         key: action,
@@ -76,7 +91,7 @@ const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSen
 
     const openMenu = (event: MouseEvent) => {
         showMenu(event);
-        setMenuOpen(true);
+        markMenuOpen(message.id);
     };
 
     const open = isDesktop ? openMenu : openSheet;
@@ -87,7 +102,7 @@ const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSen
 
             if (isDesktop) {
                 showMenu(event);
-                setMenuOpen(true);
+                markMenuOpen(message.id);
             } else {
                 setSheet('open');
             }
