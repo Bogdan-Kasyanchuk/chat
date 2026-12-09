@@ -29,7 +29,7 @@ describe('TOKENS', () => {
             [ '--chat-bubble-in-text', '--chat-bubble-in' ],
             [ '--chat-bubble-out-text', '--chat-bubble-out' ],
             [ '--chat-bubble-meta', '--chat-bubble-in' ],
-            [ '--chat-bubble-meta', '--chat-bubble-out' ],
+            [ '--chat-bubble-out-meta', '--chat-bubble-out' ],
             [ '--chat-date-chip-text', '--chat-date-chip' ],
             [ '--chat-active-text', '--chat-active' ],
             [ '--chat-text', '--chat-sidebar-bg' ],
@@ -54,9 +54,11 @@ describe('TOKENS', () => {
         const icons: Array<[ ChatToken, ChatToken ]> = [
             [ '--chat-toast-danger', '--chat-toast-bg' ],
             [ '--chat-toast-accent', '--chat-toast-bg' ],
-            [ '--chat-tick-read', '--chat-bubble-out' ],
-            [ '--chat-tick', '--chat-bubble-out' ],
-            [ '--chat-tick-read', '--chat-bubble-in' ]
+            [ '--chat-bubble-out-tick', '--chat-bubble-out' ],
+            [ '--chat-tick-read', '--chat-bubble-in' ],
+            // Галочки в списку чатів, і на відкритому чаті теж
+            [ '--chat-tick-read', '--chat-sidebar-bg' ],
+            [ '--chat-tick-read', '--chat-active' ]
         ];
 
         for (const [ icon, bg ] of icons) {
@@ -74,9 +76,10 @@ describe('TOKENS', () => {
 
     test('every token from the plan exists and lives under the --chat- prefix', () => {
         const required: ChatToken[] = [
-            '--chat-sidebar-bg', '--chat-bg', '--chat-pattern',
+            '--chat-sidebar-bg', '--chat-bg',
             '--chat-bubble-in', '--chat-bubble-in-text', '--chat-bubble-out', '--chat-bubble-out-text', '--chat-bubble-meta',
-            '--chat-tick', '--chat-tick-read',
+            '--chat-bubble-out-meta', '--chat-bubble-out-tick',
+            '--chat-tick-read',
             '--chat-badge', '--chat-badge-muted',
             '--chat-text', '--chat-muted', '--chat-accent-text', '--chat-danger',
             '--chat-online', '--chat-line', '--chat-hover', '--chat-active', '--chat-active-text', '--chat-date-chip', '--chat-date-chip-text'
@@ -84,6 +87,57 @@ describe('TOKENS', () => {
 
         expect(Object.keys(TOKENS.light)).toEqual(expect.arrayContaining(required));
         expect(Object.keys(TOKENS.light).every(key => key.startsWith('--chat-'))).toBe(true);
+    });
+
+    // Варіант A «Solid outgoing bubbles» (канвас 2026-12, таблиця tokens на Components): тло розмови без
+    // візерунка, вихідна бульбашка — суцільний акцент з білим текстом, відкритий чат у списку — світле тло
+    test('variant A: solid outgoing bubbles, plain conversation background, a light open chat', () => {
+        expect(TOKENS.light).toMatchObject({
+            '--chat-bg': '#E1E8E5',
+            '--chat-bubble-out': '#0B7A75',
+            '--chat-bubble-out-text': '#FFFFFF',
+            '--chat-bubble-out-meta': '#E6F6F3',
+            '--chat-bubble-out-tick': '#FFFFFF',
+            '--chat-quote-out': 'rgba(0, 0, 0, 0.14)',
+            '--chat-date-chip': '#CBD6D2',
+            '--chat-active': '#E2F1EE',
+            '--chat-active-text': '#16201F',
+            '--chat-active-muted': '#4D6662'
+        });
+        expect(TOKENS.dark).toMatchObject({
+            '--chat-bg': '#0E1415',
+            '--chat-bubble-in': '#263334',
+            '--chat-bubble-out': '#17756E',
+            '--chat-bubble-out-text': '#FFFFFF',
+            '--chat-bubble-out-meta': '#D9F0EC',
+            '--chat-bubble-out-tick': '#FFFFFF',
+            '--chat-quote-out': 'rgba(0, 0, 0, 0.14)',
+            '--chat-date-chip': '#1C2728',
+            '--chat-active': '#1F2C2D',
+            '--chat-active-text': '#E6EDEC',
+            '--chat-active-muted': '#93A4A1'
+        });
+        expect(Object.keys(TOKENS.light)).not.toContain('--chat-pattern');
+        // Сіра галочка в списку чатів має колір часу (--chat-muted), у своїй бульбашці — --chat-bubble-out-tick
+        for (const scheme of [ TOKENS.light, TOKENS.dark ]) {
+            expect(Object.keys(scheme)).not.toContain('--chat-tick');
+        }
+    });
+
+    // Цитата у своїй бульбашці: тло quote-out лягає на бульбашку, автор — колір тексту бульбашки, текст цитати —
+    // він же з прозорістю 0.85 (MessageBubble.module.css). Канвас дав білий 0.16 / 0.14 — 3.9 і 3.2; рішення
+    // власника 2026-12-09 — темніша підкладка
+    test.each([ 'light', 'dark' ] as const)('%s quote in an own bubble keeps 4.5:1', scheme => {
+        const t = TOKENS[ scheme ];
+        const toRgb = (hex: string) => [ 1, 3, 5 ].map(i => parseInt(hex.slice(i, i + 2), 16));
+        const toHex = (rgb: number[]) => `#${ rgb.map(v => Math.round(v).toString(16).padStart(2, '0')).join('') }`;
+        const over = (top: number[], alpha: number, bottom: number[]) => top.map((v, i) => v * alpha + bottom[ i ] * (1 - alpha));
+        const [ r, g, b, a ] = (t[ '--chat-quote-out' ].match(/[\d.]+/g) ?? []).map(Number);
+        const quoteBg = over([ r, g, b ], a, toRgb(t[ '--chat-bubble-out' ]));
+        const author = toRgb(t[ '--chat-bubble-out-text' ]);
+
+        expect(contrastRatio(toHex(author), toHex(quoteBg))).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(toHex(over(author, 0.85, quoteBg)), toHex(quoteBg))).toBeGreaterThanOrEqual(4.5);
     });
 
     // Кільце фокусу поля з помилкою — dangerRing з об'єктів L / D у Chats.dc.html
@@ -253,7 +307,7 @@ describe('control sizes', () => {
         }
     });
 
-    test('checkboxes are 22px with radius 6, radios 20px with a 10px dot', () => {
+    test('checkboxes are 22px with radius 8, radios 20px with a 10px dot', () => {
         renderWithProviders(
             <>
                 <Checkbox label="Also delete" />
@@ -264,7 +318,7 @@ describe('control sizes', () => {
         const radio = screen.getByLabelText('Chime').closest('.mantine-Radio-root') as HTMLElement;
 
         expect(checkbox.style.getPropertyValue('--checkbox-size')).toBe(rem(22));
-        expect(checkbox.style.getPropertyValue('--checkbox-radius')).toBe(rem(6));
+        expect(checkbox.style.getPropertyValue('--checkbox-radius')).toBe(rem(8));
         expect(radio.style.getPropertyValue('--radio-size')).toBe(rem(20));
         expect(radio.style.getPropertyValue('--radio-icon-size')).toBe(rem(10));
         // Галочка на акценті: у темній темі акцент світлий, тож вона має колір on-accent, а не білий

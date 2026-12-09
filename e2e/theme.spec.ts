@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from '@playwright/test';
 
-import { addContact, isPhone, newUserPage, openSettings, signUp } from './helpers';
+import { addContact, chatItem, isPhone, message, messageMenu, newUserPage, openChat, openMessageMenu, openSettings, sendMessage, signUp } from './helpers';
 
 // Стани полів і чекбоксів з артборду Components живуть у global.css, тож jsdom їх не бачить — перевіряємо в браузері
 const ACCENT = 'rgb(11, 122, 117)';
@@ -42,6 +42,90 @@ test('an unchecked checkbox is a 2px muted ring', async ({ page, browser }) => {
     await expect(checkbox).not.toBeChecked();
     expect(await style(checkbox, 'border-top-width')).toBe('2px');
     expect(await style(checkbox, 'border-top-color')).toBe(MUTED);
+});
+
+// Варіант A «Solid outgoing bubbles» і «Tabs under search» (канвас, грудень 2026): тло розмови без крапок,
+// вихідна бульбашка — суцільний акцент з білим текстом і світлим часом, відкритий чат у списку — світле тло,
+// заголовки розділів налаштувань — 14 / 600 muted звичайними літерами, поточна вкладка десктопа — лінія акценту
+test('variant A: solid outgoing bubbles, plain background, a light open chat and quiet section headings', async ({ page, browser }) => {
+    const other = await newUserPage(browser);
+    const otherEmail = await signUp(other, 'Marko');
+
+    await signUp(page, 'Olena');
+    await addContact(page, otherEmail);
+    await sendMessage(page, 'Solid bubble');
+
+    const wallpaper = page.getByRole('main');
+
+    expect(await style(wallpaper, 'background-color')).toBe('rgb(225, 232, 229)');
+    expect(await style(wallpaper, 'background-image')).toBe('none');
+
+    const bubble = message(page, 'Solid bubble');
+
+    expect(await style(bubble, 'background-color')).toBe(ACCENT);
+    expect(await style(bubble, 'color')).toBe('rgb(255, 255, 255)');
+    expect(await style(bubble.getByText(/^\d\d:\d\d$/), 'color')).toBe('rgb(230, 246, 243)');
+
+    // Прочитана галочка у своїй бульбашці — біла
+    await openChat(other, 'Olena');
+    await expect(bubble.getByRole('img', { name: 'Read' })).toBeVisible();
+    expect(await style(bubble.getByRole('img', { name: 'Read' }), 'color')).toBe('rgb(255, 255, 255)');
+
+    // Під своїм емодзі час — на плашці дати, а не світлий, як на бульбашці
+    await sendMessage(page, '🎉');
+    expect(await style(message(page, '🎉').getByText(/^\d\d:\d\d$/), 'color')).toBe('rgb(44, 59, 57)');
+
+    // Цитата у своїй бульбашці: автор білий, кільце фокусу біле (акцентне злилося б з бульбашкою)
+    await messageMenu(page, 'Solid bubble', 'Reply');
+    await sendMessage(page, 'Quoted reply');
+
+    const quote = message(page, 'Quoted reply').getByRole('button');
+
+    expect(await style(quote.getByText('Olena', { exact: true }), 'color')).toBe('rgb(255, 255, 255)');
+
+    await page.keyboard.press('Shift');
+    await quote.focus();
+    await expect.poll(async () => style(quote, 'outline-color')).toBe('rgb(255, 255, 255)');
+
+    if (!isPhone()) {
+        expect(await style(chatItem(page, 'Marko'), 'background-color')).toBe('rgb(226, 241, 238)');
+        expect(await style(page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Chats/ }), 'border-bottom-color')).toBe(ACCENT);
+    }
+
+    const settings = await openSettings(page);
+    const heading = settings.getByRole('heading', { name: 'Appearance' });
+
+    expect(await style(heading, 'font-weight')).toBe('600');
+    expect(await style(heading, 'text-transform')).toBe('none');
+    expect(await style(heading, 'color')).toBe(MUTED);
+
+    await other.context().close();
+});
+
+// Рядок під відкритим контекстним меню підсвічується (select row), доки меню відкрите
+test('the message under an open context menu is highlighted until the menu closes', async ({ page, browser }) => {
+    test.skip(isPhone(), 'the phone opens a bottom sheet with a preview');
+    const other = await newUserPage(browser);
+    const otherEmail = await signUp(other, 'Marko');
+
+    await signUp(page, 'Olena');
+    await addContact(page, otherEmail);
+    await sendMessage(page, 'Under the menu');
+
+    const row = page.locator('[data-message-id]').filter({ has: message(page, 'Under the menu') });
+
+    expect(await style(row, 'background-color')).toBe('rgba(0, 0, 0, 0)');
+
+    const menu = await openMessageMenu(page, 'Under the menu');
+
+    await expect(menu).toBeVisible();
+    await expect.poll(async () => style(row, 'background-color')).toBe('rgba(11, 122, 117, 0.12)');
+
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect.poll(async () => style(row, 'background-color')).toBe('rgba(0, 0, 0, 0)');
+
+    await other.context().close();
 });
 
 // Поле з помилкою у фокусі — червоні рамка й м'яке кільце (dangerRing), а не акцентні
@@ -127,7 +211,7 @@ test('on a short desktop screen the sign-in form stays in the middle of the scre
 // Review Focus 4: System іде за темою ОС одразу, ручний вибір переживає перезавантаження; смуга браузера — за темою застосунку
 test.describe('colour scheme', () => {
     // Тло сторінки — --chat-bg (тло розмови)
-    const LIGHT_BG = 'rgb(230, 238, 235)';
+    const LIGHT_BG = 'rgb(225, 232, 229)';
     const DARK_BG = 'rgb(14, 20, 21)';
 
     const bodyBackground = (page: Page) => style(page.locator('body'), 'background-color');

@@ -67,15 +67,13 @@
     }
 }
 
-/* Заголовки розділів: 14 / 700 великими літерами кольору акценту */
+/* Заголовки розділів: 14 / 600 muted */
 .heading {
     margin: 8px 14px 4px;
     font-size: var(--mantine-font-size-sm);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.2;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--chat-accent-text);
+    color: var(--chat-muted);
 }
 
 .recent {
@@ -133,11 +131,9 @@
         margin: 0;
         padding: 12px 14px 4px;
         font-size: var(--mantine-font-size-sm);
-        font-weight: 700;
+        font-weight: 600;
         line-height: 1.2;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        color: var(--chat-accent-text);
+        color: var(--chat-muted);
         background-color: inherit;
     }
 

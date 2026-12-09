@@ -1,6 +1,6 @@
 import { useLongPress } from '@mantine/hooks';
 import { useContextMenu } from 'mantine-contextmenu';
-import { type FC, type MouseEvent, type ReactNode, useState } from 'react';
+import { type FC, type MouseEvent, type ReactNode, useState, useSyncExternalStore } from 'react';
 
 import MessageActionsSheet from '@/components/MessageActionsSheet';
 import type { MessageView } from '@/types/chat';
@@ -38,6 +38,26 @@ const swallowNextContextMenu = () => {
     }, 1000);
 };
 
+// Контекстне меню одне на застосунок: id повідомлення, на якому його відкрили востаннє. Підсвітка рядка —
+// це id і видиме меню; нове меню на іншому повідомленні (клавіша меню, Shift+F10) переносить її туди
+let menuMessageId: string | null = null;
+const menuListeners = new Set<() => void>();
+
+const subscribeMenu = (listener: () => void) => {
+    menuListeners.add(listener);
+
+    return () => {
+        menuListeners.delete(listener);
+    };
+};
+
+const markMenuOpen = (id: string) => {
+    menuMessageId = id;
+    menuListeners.forEach(listener => {
+        listener();
+    });
+};
+
 // У режимі вибору правий клік не відкриває ні наше меню, ні браузерне
 const preventNativeMenu = (event: MouseEvent) => {
     event.preventDefault();
@@ -47,8 +67,12 @@ const preventNativeMenu = (event: MouseEvent) => {
 // на телефоні — нижня панель MessageActionsSheet. Панель монтується лише відкритою: вікно з keydown-слухачем
 // на кожне повідомлення стрічці ні до чого
 const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSend, disabled = false, onAction, children }) => {
-    const { showContextMenu } = useContextMenu();
+    const { showContextMenu, isContextMenuVisible } = useContextMenu();
     const [ sheet, setSheet ] = useState<SheetState>('closed');
+    // Контекстне меню відкрите на цьому повідомленні: рядок підсвічується (артборд ContextMenu), доки меню видно
+    const menuHere = useSyncExternalStore(subscribeMenu, () => menuMessageId === message.id);
+    const menuOpen = menuHere && isContextMenuVisible;
+
     const items = availableActions(message, canSend).map(action => ({
         key: action,
         title: ACTION_ITEMS[ action ].title,
@@ -65,7 +89,12 @@ const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSen
         setSheet('open');
     };
 
-    const open = isDesktop ? showMenu : openSheet;
+    const openMenu = (event: MouseEvent) => {
+        showMenu(event);
+        markMenuOpen(message.id);
+    };
+
+    const open = isDesktop ? openMenu : openSheet;
     const longPress = useLongPress(event => {
         // Слухаємо лише дотики (events: [ 'touch' ]), мишу обслуговує правий клік
         if ('touches' in event) {
@@ -73,6 +102,7 @@ const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSen
 
             if (isDesktop) {
                 showMenu(event);
+                markMenuOpen(message.id);
             } else {
                 setSheet('open');
             }
@@ -93,6 +123,7 @@ const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSen
         <>
             <div
                 className={ classes.trigger }
+                data-menu-open={ menuOpen || undefined }
                 onContextMenu={ disabled ? preventNativeMenu : open }
                 { ...!disabled && longPress }
             >

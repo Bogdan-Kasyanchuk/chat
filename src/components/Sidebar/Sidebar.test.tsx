@@ -79,25 +79,34 @@ beforeEach(() => {
     openChat.mockReset();
 });
 
-test('the menu opens contacts in the sidebar and back returns to chats', async () => {
+// Варіант «Tabs under search» (канвас, грудень 2026): під пошуком вкладки Chats, Contacts, Settings,
+// меню ☰ і стрілки «назад» немає
+test('on the desktop the tabs under the search switch to contacts and back to chats', async () => {
     mockViewport(true);
 
     const user = userEvent.setup();
 
     renderSidebar();
 
-    expect(screen.getByRole('searchbox', { name: 'Search' })).toBeTruthy();
-    // На десктопі вкладок немає: розділи — у меню ☰
-    expect(screen.queryByRole('navigation', { name: 'Sections' })).toBeNull();
+    const search = screen.getByRole('searchbox', { name: 'Search' });
+    const nav = screen.getByRole('navigation', { name: 'Sections' });
+    const tabs = within(nav);
 
-    await user.click(screen.getByRole('button', { name: 'Open menu' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Contacts' }));
+    expect(tabs.getAllByRole('button').map(tab => tab.textContent)).toEqual([ 'Chats5, 5 unread', 'Contacts', 'Settings' ]);
+    expect(tabs.getByRole('button', { name: 'Chats, 5 unread' }).getAttribute('aria-current')).toBe('page');
+    // Вкладки — під пошуком
+    expect(search.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Open menu' })).toBeNull();
+
+    await user.click(tabs.getByRole('button', { name: 'Contacts' }));
 
     expect(screen.getByRole('searchbox', { name: 'Search contacts' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Erin/ })).toBeTruthy();
     expect(screen.queryByRole('link', { name: /Carol/ })).toBeNull();
+    expect(tabs.getByRole('button', { name: 'Contacts' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.queryByRole('button', { name: 'Back to chats' })).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: 'Back to chats' }));
+    await user.click(tabs.getByRole('button', { name: /^Chats/ }));
 
     expect(screen.getByRole('searchbox', { name: 'Search' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Carol/ })).toBeTruthy();
@@ -120,9 +129,8 @@ test('a search is cleared when the section changes', async () => {
     renderSidebar();
 
     await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'zzz');
-    await user.click(screen.getByRole('button', { name: 'Open menu' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Contacts' }));
-    await user.click(screen.getByRole('button', { name: 'Back to chats' }));
+    await user.click(screen.getByRole('button', { name: 'Contacts' }));
+    await user.click(screen.getByRole('button', { name: /^Chats/ }));
 
     expect((screen.getByRole('searchbox', { name: 'Search' }) as HTMLInputElement).value).toBe('');
 });
@@ -180,21 +188,23 @@ test('settings open in the sidebar and keep the conversation on the right', asyn
         { route: '/chat/c-Bob' }
     );
 
-    await user.click(screen.getByRole('button', { name: 'Open menu' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
 
     expect(await screen.findByRole('region', { name: 'Settings' })).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
+    // Settings — вкладки без пошуку і без стрілки «назад»
     expect(screen.queryByRole('searchbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back to chats' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Settings' }).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('status').textContent).toBe('/chat/c-Bob');
 
-    await user.click(screen.getByRole('button', { name: 'Back to chats' }));
+    await user.click(screen.getByRole('button', { name: /^Chats/ }));
 
     expect(screen.getByRole('searchbox', { name: 'Search' })).toBeTruthy();
 });
 
-// Пункт меню зникає разом з меню: фокус переходить на стрілку «назад», а з неї — у пошук чатів
-test('settings opened from the menu focus the back arrow, and back focuses the search', async () => {
+// Вкладки лишаються на місці: фокус лишається на натиснутій вкладці, як на телефоні
+test('a desktop tab keeps the focus after switching the section', async () => {
     mockViewport(true);
     queries[ 'users:me' ] = { id: 'u1', name: 'Alice', email: 'alice@example.com', avatar: null, sound: 'classic' };
 
@@ -202,18 +212,14 @@ test('settings opened from the menu focus the back arrow, and back focuses the s
 
     renderSidebar();
 
-    await user.click(screen.getByRole('button', { name: 'Open menu' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await screen.findByRole('region', { name: 'Settings' });
 
-    await waitFor(() => {
-        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Back to chats' }));
-    });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Settings' }));
 
-    await user.click(screen.getByRole('button', { name: 'Back to chats' }));
+    await user.click(screen.getByRole('button', { name: 'Contacts' }));
 
-    await waitFor(() => {
-        expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Search' }));
-    });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Contacts' }));
 });
 
 test('Add contact in the contacts section opens the dialog', async () => {
@@ -244,7 +250,6 @@ test('on the phone the tabs switch between Chats and Contacts with a 32px headin
     renderSidebar();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Chats' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Open menu' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Contacts' }));
 
@@ -340,25 +345,16 @@ test('back from a chat opened in Add contact returns to the list, not to the dia
     expect(screen.queryByRole('dialog', { name: 'Add contact' })).toBeNull();
 });
 
-// Кнопка, що перемкнула розділ, зникає — фокус переходить у пошук нового розділу, а не на body
-test('switching sections on the desktop moves the focus to the new search', async () => {
+// «New chat» зникає разом зі списком чатів — фокус переходить у пошук контактів, а не на body
+test('New chat on the desktop moves the focus to the contact search', async () => {
     mockViewport(true);
-
-    const user = userEvent.setup();
 
     renderSidebar();
 
-    await user.click(screen.getByRole('button', { name: 'Open menu' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Contacts' }));
+    await userEvent.setup().click(screen.getByRole('button', { name: 'New chat' }));
 
     await waitFor(() => {
         expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Search contacts' }));
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Back to chats' }));
-
-    await waitFor(() => {
-        expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Search' }));
     });
 });
 

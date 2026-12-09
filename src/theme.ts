@@ -31,13 +31,18 @@ import type { CSSVariablesResolver, MantineColorsTuple } from '@mantine/core';
 //   chip → --chat-date-chip, online → --chat-online, danger → --chat-danger, danger soft → --chat-danger-soft,
 //   danger solid → --chat-danger-solid, hover → --chat-hover, pressed → --chat-pressed, disabled → --chat-disabled-bg.
 // Чого в палітрі немає (вхідна бульбашка, час і галочки в бульбашці, бейджі, toast, тіні, затемнення) —
-// з L / D у Chats.dc.html. Сіра галочка «надіслано» має колір часу в бульбашці.
+// з L / D у Chats.dc.html. Галочка «надіслано» окремого токена не має: у списку — колір часу (--chat-muted),
+// у своїй бульбашці — --chat-bubble-out-tick.
+// Вигляд — варіант A «Solid outgoing bubbles» (канвас, грудень 2026; перемикач character у Chats.dc.html): тло
+// розмови без візерунка, вихідна бульбашка — суцільний акцент з білим текстом, час і галочки в ній —
+// --chat-bubble-out-meta і --chat-bubble-out-tick; відкритий чат у списку — світле тло --chat-active.
+// Цитата у своїй бульбашці — затемнення rgba(0, 0, 0, 0.14), а не біле 0.16 / 0.14 з канвасу: на білому
+// склі текст цитати (85% білого) мав 4.0:1 у світлій темі; рішення власника 2026-12-09, канвас оновлено так само.
 // Таблиця всіх токенів з ролями — розділ tokens на артборді Components; іконка помилки в toast (--chat-toast-danger)
 // і hover м'якої червоної кнопки (--chat-danger-soft-hover) додані разом з нею.
 const light = {
     '--chat-sidebar-bg': '#FFFFFF',
-    '--chat-bg': '#E6EEEB',
-    '--chat-pattern': 'rgba(11, 122, 117, 0.10)',
+    '--chat-bg': '#E1E8E5',
     '--chat-field': '#F1F5F4',
     '--chat-border': '#D5DEDB',
     '--chat-border-hover': '#B9C6C2',
@@ -50,26 +55,27 @@ const light = {
     '--chat-on-avatar': '#FFFFFF',
     '--chat-hover': '#F1F5F4',
     '--chat-pressed': '#E6ECEA',
-    '--chat-active': '#0B7A75',
-    '--chat-active-text': '#FFFFFF',
-    '--chat-active-muted': '#E4F4F1',
+    '--chat-active': '#E2F1EE',
+    '--chat-active-text': '#16201F',
+    '--chat-active-muted': '#4D6662',
     '--chat-select-row': 'rgba(11, 122, 117, 0.12)',
     '--chat-bubble-in': '#FFFFFF',
     '--chat-bubble-in-text': '#16201F',
-    '--chat-bubble-out': '#D3F0EB',
-    '--chat-bubble-out-text': '#0E2725',
+    '--chat-bubble-out': '#0B7A75',
+    '--chat-bubble-out-text': '#FFFFFF',
     '--chat-bubble-meta': '#4D6662',
+    '--chat-bubble-out-meta': '#E6F6F3',
+    '--chat-bubble-out-tick': '#FFFFFF',
     '--chat-bubble-shadow': '0 1px 1.5px rgba(16, 32, 30, 0.10)',
     '--chat-quote-in': 'rgba(11, 122, 117, 0.08)',
-    '--chat-quote-out': 'rgba(11, 122, 117, 0.12)',
-    '--chat-tick': '#4D6662',
+    '--chat-quote-out': 'rgba(0, 0, 0, 0.14)',
     '--chat-tick-read': '#0B7A75',
     '--chat-badge': '#0B7A75',
     '--chat-badge-text': '#FFFFFF',
     '--chat-badge-muted': '#6A7A77',
     '--chat-badge-muted-text': '#FFFFFF',
     '--chat-online': '#1F9D55',
-    '--chat-date-chip': '#D5E1DD',
+    '--chat-date-chip': '#CBD6D2',
     '--chat-date-chip-text': '#2C3B39',
     '--chat-danger': '#C2372C',
     '--chat-danger-solid': '#C2372C',
@@ -100,7 +106,6 @@ export type ChatToken = keyof typeof light;
 const dark: Record<ChatToken, string> = {
     '--chat-sidebar-bg': '#151C1D',
     '--chat-bg': '#0E1415',
-    '--chat-pattern': 'rgba(60, 196, 184, 0.07)',
     '--chat-field': '#1B2425',
     '--chat-border': '#2C3A3B',
     '--chat-border-hover': '#3B4B4C',
@@ -113,19 +118,20 @@ const dark: Record<ChatToken, string> = {
     '--chat-on-avatar': '#FFFFFF',
     '--chat-hover': '#1B2425',
     '--chat-pressed': '#243032',
-    '--chat-active': '#1F5551',
-    '--chat-active-text': '#F0FAF8',
-    '--chat-active-muted': '#A9D6D0',
+    '--chat-active': '#1F2C2D',
+    '--chat-active-text': '#E6EDEC',
+    '--chat-active-muted': '#93A4A1',
     '--chat-select-row': 'rgba(60, 196, 184, 0.14)',
-    '--chat-bubble-in': '#1E2829',
+    '--chat-bubble-in': '#263334',
     '--chat-bubble-in-text': '#E6EDEC',
-    '--chat-bubble-out': '#1D4945',
-    '--chat-bubble-out-text': '#E4F4F1',
+    '--chat-bubble-out': '#17756E',
+    '--chat-bubble-out-text': '#FFFFFF',
     '--chat-bubble-meta': '#9DB5B1',
+    '--chat-bubble-out-meta': '#D9F0EC',
+    '--chat-bubble-out-tick': '#FFFFFF',
     '--chat-bubble-shadow': '0 1px 1.5px rgba(0, 0, 0, 0.35)',
     '--chat-quote-in': 'rgba(79, 209, 197, 0.10)',
-    '--chat-quote-out': 'rgba(255, 255, 255, 0.08)',
-    '--chat-tick': '#9DB5B1',
+    '--chat-quote-out': 'rgba(0, 0, 0, 0.14)',
     '--chat-tick-read': '#5FD9CC',
     '--chat-badge': '#3CC4B8',
     '--chat-badge-text': '#062220',
@@ -322,7 +328,7 @@ const theme = createTheme({
             }
         }),
         Checkbox: Checkbox.extend({
-            vars: () => ({ root: { '--checkbox-size': rem(22), '--checkbox-radius': rem(6), '--checkbox-icon-color': 'var(--chat-on-accent)' } }),
+            vars: () => ({ root: { '--checkbox-size': rem(22), '--checkbox-radius': rem(8), '--checkbox-icon-color': 'var(--chat-on-accent)' } }),
             styles: { label: { fontSize: 'var(--mantine-font-size-md)' } }
         }),
         // Радіо 20: вибране — кільце 2 і крапка 10 кольору акценту на прозорому тлі (outline; кільце — global.css)

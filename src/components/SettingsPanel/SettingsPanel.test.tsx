@@ -1,5 +1,4 @@
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -17,10 +16,10 @@ vi.mock('convex/react', () => ({
 
 vi.mock('@convex-dev/auth/react', () => ({ useAuthActions: () => ({ signOut: vi.fn() }) }));
 
-// Артборд Settings: профіль (фото 104, ім'я, пошта), поле Name, розділи з заголовками кольору акценту
+// Артборд Settings: профіль (фото 104, ім'я, пошта), поле Name, розділи з заголовками 14 / 600 muted
 test('the settings panel has the profile and the four sections of the canvas', () => {
     mockViewport(true);
-    renderWithProviders(<SettingsPanel onBack={ vi.fn() } />);
+    renderWithProviders(<SettingsPanel />);
 
     const panel = screen.getByRole('region', { name: 'Settings' });
 
@@ -34,23 +33,18 @@ test('the settings panel has the profile and the four sections of the canvas', (
     expect(headings).toEqual([ 'Notifications and sounds', 'Appearance', 'Account' ]);
 });
 
-test('on the desktop the arrow goes back to chats', async () => {
+// Канвас, варіант «Tabs under search»: на десктопі розділи перемикають вкладки над панеллю, стрілки «назад» немає
+test('on the desktop the panel has neither a heading nor a back arrow', () => {
     mockViewport(true);
-
-    const onBack = vi.fn();
-
-    renderWithProviders(<SettingsPanel onBack={ onBack } />);
+    renderWithProviders(<SettingsPanel />);
 
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
-
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Back to chats' }));
-
-    expect(onBack).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Back to chats' })).toBeNull();
 });
 
 // Артборд MobileSettings: заголовок екрана 32, назад ведуть нижні вкладки
 test('on the phone the panel is a screen with a Settings heading and no arrow', () => {
-    renderWithProviders(<SettingsPanel onBack={ vi.fn() } />);
+    renderWithProviders(<SettingsPanel />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Back to chats' })).toBeNull();

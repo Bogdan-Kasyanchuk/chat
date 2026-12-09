@@ -46,45 +46,14 @@ const showSidebar = async (page: Page) => {
 // Пошук розділу бічної панелі; exact — щоб «Search» не збігався з «Search contacts»
 const searchbox = (page: Page, name: 'Search' | 'Search contacts') => page.getByRole('searchbox', { name, exact: true });
 
-// Розділ бічної панелі: на десктопі — меню ☰ (з контактів назад веде стрілка), на телефоні — нижні вкладки.
-// Після кожного переходу чекаємо пошук потрібного розділу, а Settings — свою панель (її чекає openSettings)
+// Розділ бічної панелі: на десктопі — вкладки під пошуком, на телефоні — нижні вкладки; обидві — навігація «Sections».
+// Після переходу чекаємо пошук потрібного розділу, а Settings — свою панель (її чекає openSettings)
 export const sidebarSection = async (page: Page, section: 'Chats' | 'Contacts' | 'Settings') => {
     await showSidebar(page);
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: new RegExp(`^${ section }`) }).click();
 
-    if (isPhone()) {
-        await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: new RegExp(`^${ section }`) }).click();
-
-        if (section !== 'Settings') {
-            await expect(searchbox(page, section === 'Chats' ? 'Search' : 'Search contacts')).toBeVisible();
-        }
-
-        return;
-    }
-
-    // Панель показує чати, контакти чи налаштування: дочекатися, доки відмалюється одне з трьох
-    const settings = page.getByRole('region', { name: 'Settings', exact: true });
-
-    await expect(searchbox(page, 'Search').or(searchbox(page, 'Search contacts')).or(settings)).toBeVisible();
-
-    const contacts = await searchbox(page, 'Search contacts').isVisible() ? 'Contacts' : 'Chats';
-    const current = await settings.isVisible() ? 'Settings' : contacts;
-
-    if (current === section) {
-        return;
-    }
-
-    if (current !== 'Chats') {
-        await page.getByRole('button', { name: 'Back to chats', exact: true }).click();
-        await expect(searchbox(page, 'Search')).toBeVisible();
-    }
-
-    if (section !== 'Chats') {
-        await page.getByRole('button', { name: 'Open menu' }).click();
-        await page.getByRole('menuitem', { name: section }).click();
-
-        if (section === 'Contacts') {
-            await expect(searchbox(page, 'Search contacts')).toBeVisible();
-        }
+    if (section !== 'Settings') {
+        await expect(searchbox(page, section === 'Chats' ? 'Search' : 'Search contacts')).toBeVisible();
     }
 };
 

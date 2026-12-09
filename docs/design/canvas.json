@@ -15,7 +15,7 @@
       "h": 880,
       "title": "Add contact: already a contact",
       "w": 1280,
-      "x": 10880,
+      "x": 9520,
       "y": 5044
     },
     "AddContactNotFound.dc.html": {
@@ -23,7 +23,7 @@
       "h": 880,
       "title": "Add contact: email not found",
       "w": 1280,
-      "x": 9520,
+      "x": 8160,
       "y": 5044
     },
     "ChatDeleted.dc.html": {
@@ -47,7 +47,7 @@
       "h": 880,
       "title": "Chat settings menu",
       "w": 1280,
-      "x": 4080,
+      "x": 2720,
       "y": 5044
     },
     "ChatStranger.dc.html": {
@@ -97,6 +97,22 @@
       "x": 2720,
       "y": 2484
     },
+    "ContactsEmpty.dc.html": {
+      "expand": "fill",
+      "h": 880,
+      "title": "Contacts: none yet",
+      "w": 1280,
+      "x": 12240,
+      "y": 8968
+    },
+    "ContactsSearchEmpty.dc.html": {
+      "expand": "fill",
+      "h": 880,
+      "title": "Contacts search: no results",
+      "w": 1280,
+      "x": 13600,
+      "y": 8968
+    },
     "ContextMenu.dc.html": {
       "expand": "fill",
       "h": 880,
@@ -110,7 +126,7 @@
       "h": 880,
       "title": "Delete account",
       "w": 1280,
-      "x": 13600,
+      "x": 12240,
       "y": 5044
     },
     "DeleteDialog.dc.html": {
@@ -118,7 +134,7 @@
       "h": 880,
       "title": "Delete messages",
       "w": 1280,
-      "x": 5440,
+      "x": 4080,
       "y": 5044
     },
     "EmojiPicker.dc.html": {
@@ -126,7 +142,7 @@
       "h": 880,
       "title": "Emoji picker",
       "w": 1280,
-      "x": 8160,
+      "x": 6800,
       "y": 5044
     },
     "ForwardDialog.dc.html": {
@@ -134,7 +150,7 @@
       "h": 880,
       "title": "Forward to",
       "w": 1280,
-      "x": 6800,
+      "x": 5440,
       "y": 5044
     },
     "Loading.dc.html": {
@@ -150,7 +166,7 @@
       "h": 880,
       "title": "Log out",
       "w": 1280,
-      "x": 12240,
+      "x": 10880,
       "y": 5044
     },
     "Main.dc.html": {
@@ -160,14 +176,6 @@
       "w": 1280,
       "x": 0,
       "y": 0
-    },
-    "MainMenu.dc.html": {
-      "expand": "fill",
-      "h": 880,
-      "title": "Main menu (burger)",
-      "w": 1280,
-      "x": 1360,
-      "y": 5044
     },
     "MobileActions.dc.html": {
       "h": 844,
@@ -218,6 +226,13 @@
       "x": 940,
       "y": 6324
     },
+    "MobileContactsEmpty.dc.html": {
+      "h": 844,
+      "title": "Contacts: none yet",
+      "w": 390,
+      "x": 3760,
+      "y": 10268
+    },
     "MobileConversation.dc.html": {
       "h": 844,
       "title": "Conversation",
@@ -239,6 +254,13 @@
       "x": 940,
       "y": 7704
     },
+    "MobileDeleteAccount.dc.html": {
+      "h": 844,
+      "title": "Settings: delete account",
+      "w": 390,
+      "x": 4700,
+      "y": 10268
+    },
     "MobileEdit.dc.html": {
       "h": 844,
       "title": "Edit message",
@@ -259,6 +281,20 @@
       "w": 390,
       "x": 1410,
       "y": 10268
+    },
+    "MobileLogout.dc.html": {
+      "h": 844,
+      "title": "Settings: log out",
+      "w": 390,
+      "x": 4230,
+      "y": 10268
+    },
+    "MobileNotFound.dc.html": {
+      "h": 860,
+      "title": "Page not found",
+      "w": 390,
+      "x": 940,
+      "y": 1220
     },
     "MobileReply.dc.html": {
       "h": 844,
@@ -295,12 +331,55 @@
       "x": 470,
       "y": 1220
     },
+    "NavAvatar.dc.html": {
+      "expand": "fill",
+      "h": 880,
+      "page": "variants",
+      "title": "Avatar and switcher",
+      "w": 1280,
+      "x": 2720,
+      "y": 1480
+    },
+    "NavRail.dc.html": {
+      "expand": "fill",
+      "h": 880,
+      "page": "variants",
+      "title": "Icon rail",
+      "w": 1280,
+      "x": 1360,
+      "y": 1480
+    },
+    "NavTabs.dc.html": {
+      "expand": "fill",
+      "h": 880,
+      "page": "variants",
+      "title": "Tabs under search",
+      "w": 1280,
+      "x": 0,
+      "y": 1480
+    },
+    "NotFound.dc.html": {
+      "expand": "fill",
+      "h": 820,
+      "title": "Page not found",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
     "ScrollDown.dc.html": {
       "expand": "fill",
       "h": 880,
       "title": "Scrolled up: jump to newest",
       "w": 1280,
       "x": 4080,
+      "y": 8968
+    },
+    "SearchContacts.dc.html": {
+      "expand": "fill",
+      "h": 880,
+      "title": "Search: chats and contacts",
+      "w": 1280,
+      "x": 10880,
       "y": 8968
     },
     "SearchEmpty.dc.html": {
@@ -316,7 +395,7 @@
       "h": 880,
       "title": "Selection mode",
       "w": 1280,
-      "x": 2720,
+      "x": 1360,
       "y": 5044
     },
     "Settings.dc.html": {
@@ -359,65 +438,32 @@
       "x": 6800,
       "y": 8968
     },
-    "NotFound.dc.html": {
+    "VariantInk.dc.html": {
       "expand": "fill",
-      "h": 820,
-      "title": "Page not found",
+      "h": 880,
+      "page": "variants",
+      "title": "A. Solid outgoing bubbles",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "VariantPerson.dc.html": {
+      "expand": "fill",
+      "h": 880,
+      "page": "variants",
+      "title": "C. Conversation in the person’s colour",
       "w": 1280,
       "x": 2720,
       "y": 0
     },
-    "MobileNotFound.dc.html": {
-      "h": 860,
-      "title": "Page not found",
-      "w": 390,
-      "x": 940,
-      "y": 1220
-    },
-    "SearchContacts.dc.html": {
+    "VariantThread.dc.html": {
       "expand": "fill",
       "h": 880,
-      "title": "Search: chats and contacts",
+      "page": "variants",
+      "title": "B. Thread without bubbles",
       "w": 1280,
-      "x": 10880,
-      "y": 8968
-    },
-    "ContactsEmpty.dc.html": {
-      "expand": "fill",
-      "h": 880,
-      "title": "Contacts: none yet",
-      "w": 1280,
-      "x": 12240,
-      "y": 8968
-    },
-    "ContactsSearchEmpty.dc.html": {
-      "expand": "fill",
-      "h": 880,
-      "title": "Contacts search: no results",
-      "w": 1280,
-      "x": 13600,
-      "y": 8968
-    },
-    "MobileContactsEmpty.dc.html": {
-      "h": 844,
-      "title": "Contacts: none yet",
-      "w": 390,
-      "x": 3760,
-      "y": 10268
-    },
-    "MobileLogout.dc.html": {
-      "h": 844,
-      "title": "Settings: log out",
-      "w": 390,
-      "x": 4230,
-      "y": 10268
-    },
-    "MobileDeleteAccount.dc.html": {
-      "h": 844,
-      "title": "Settings: delete account",
-      "w": 390,
-      "x": 4700,
-      "y": 10268
+      "x": 1360,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -438,7 +484,9 @@
     "rowActionsPhone",
     "rowMoreDesktop",
     "rowMorePhone",
-    "rowComponents"
+    "rowComponents",
+    "rowVariantsLook",
+    "rowVariantsNav"
   ],
   "notes": {
     "rowActionsDesktop": {
@@ -507,7 +555,7 @@
     },
     "rowMoreDesktop": {
       "kind": "title1",
-      "maxW": 14880,
+      "maxW": 8000,
       "text": "More states · desktop",
       "w": 240,
       "x": 0,
@@ -520,6 +568,24 @@
       "w": 240,
       "x": 0,
       "y": 9968
+    },
+    "rowVariantsLook": {
+      "kind": "title1",
+      "maxW": 4000,
+      "page": "variants",
+      "text": "Character",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "rowVariantsNav": {
+      "kind": "title1",
+      "maxW": 4000,
+      "page": "variants",
+      "text": "Desktop navigation",
+      "w": 240,
+      "x": 0,
+      "y": 1180
     }
   },
   "order": [
@@ -537,7 +603,6 @@
     "ChatsDark.dc.html",
     "SettingsDark.dc.html",
     "ContextMenu.dc.html",
-    "MainMenu.dc.html",
     "Selection.dc.html",
     "ChatMenu.dc.html",
     "DeleteDialog.dc.html",
@@ -577,8 +642,23 @@
     "MobileContactsEmpty.dc.html",
     "Components.dc.html",
     "MobileLogout.dc.html",
-    "MobileDeleteAccount.dc.html"
+    "MobileDeleteAccount.dc.html",
+    "VariantInk.dc.html",
+    "VariantThread.dc.html",
+    "VariantPerson.dc.html",
+    "NavTabs.dc.html",
+    "NavRail.dc.html",
+    "NavAvatar.dc.html"
   ],
-  "pages": [],
+  "pages": [
+    {
+      "id": "dcb81aee8d83",
+      "name": "Page 1"
+    },
+    {
+      "id": "variants",
+      "name": "Variants"
+    }
+  ],
   "title": "Chat redesign"
 }

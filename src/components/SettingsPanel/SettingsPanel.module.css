@@ -1,17 +1,8 @@
 .panel {
-    position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
     min-height: 0;
-}
-
-/* «Back to chats» на 10 від кутка панелі, поверх профілю */
-.back {
-    position: absolute;
-    top: rem(10px);
-    left: rem(10px);
-    z-index: 1;
 }
 
 .content {

@@ -1,6 +1,6 @@
 # Дизайн редизайну chat
 
-Копія канвасу «Chat redesign» https://claude.ai/artifact/XLx5GvCkUuVC57mLRdFhid станом на 2026-11-11 (версія `1794402063-6a66`, 55 артбордів), щоб будь-яка сесія читала дизайн без доступу до claude.ai. Канвас — джерело правди: якщо власник змінює його, ця тека оновлюється новою копією, а нижче з'являється запис у «Змінах».
+Копія канвасу «Chat redesign» https://claude.ai/artifact/XLx5GvCkUuVC57mLRdFhid станом на 2026-12-09 (версія `1796807965-257b`, 60 артбордів), щоб будь-яка сесія читала дизайн без доступу до claude.ai. Канвас — джерело правди: якщо власник змінює його, ця тека оновлюється новою копією, а нижче з'являється запис у «Змінах».
 
 План і стан робіт — `docs/superpowers/plans/2026-10-18-redesign.md`, там же таблиця «Відповідність канвасу, коду й етапів».
 
@@ -18,7 +18,9 @@
   - `overlay`: меню, діалоги, toast-и, пікер емодзі тощо;
   - `empty`, `loading`;
   - `search`: `none` | `empty` | `contacts` (з `panel: contacts` значення `empty` — порожній пошук контактів);
-  - `kind`: `contact` | `stranger` | `deleted`.
+  - `kind`: `contact` | `stranger` | `deleted`;
+  - `character`: `Original` | `A. Solid outgoing bubbles` | `B. Thread without bubbles` | `C. Conversation in the person’s colour` — характер стрічки й списку (кольори з об'єкта `LOOKS` поверх `L` / `D`); за замовчуванням A, і саме він у коді;
+  - `navigation`: `Original: burger menu` | `Tabs under search` | `Icon rail` | `Avatar and switcher` — навігація десктопа; за замовчуванням і в коді — «Tabs under search».
 - `MobileChats.dc.html` (телефон) з перемикачами:
   - `dark`;
   - `screen`: `chats` | `conversation` | `contacts` | `settings` | `addContact`;
@@ -26,6 +28,8 @@
   - `overlay`.
 
 Решта артбордів (`ChatsDark`, `ContextMenu`, `MobileReply` та інші) — це один рядок `<dc-import name="Chats" overlay="…">`. Щоб побачити розмітку такого екрана, шукай у базовому файлі гілку з відповідним значенням перемикача (наприклад, `overlay === 'forward'` або `<sc-if value="{{toastDeleted}}">`).
+
+Сторінка **Variants** (`page: "variants"` у `canvas.json`) — шість артбордів-порівнянь: `VariantInk`, `VariantThread`, `VariantPerson` (три характери з меню ☰) і `NavTabs`, `NavRail`, `NavAvatar` (три навігації з характером Original). Решта артбордів — на першій сторінці й беруть дефолти, тобто A + вкладки.
 
 Окрему власну розмітку мають `Main` (Sign in), `SignUp`, `MobileSignIn`, `MobileSignUp`, `NotFound`, `MobileNotFound` (404) і `Components`.
 
@@ -61,6 +65,17 @@
 - іконки сайту (`public/favicon.svg` і згенеровані з нього PNG / ICO) — знак `Logo`: квадрат `brand-7` з радіусом 12/40, біла бульбашка й контур `brand-2`; `apple-touch-icon` — без радіуса (iOS заокруглює сам).
 
 ## Зміни
+
+- **2026-12-09, версія `1796807965-257b`** — `Components`, таблиця tokens: рядок `--chat-tick` («sent tick in the chat list») прибрано. Сама сторінка `Chats` малює сіру галочку в списку кольором часу (`metaColor`: muted, на відкритому чаті — active muted), у своїй бульбашці — `--chat-bubble-out-tick`, тож токен ніде не використовувався (етап 8).
+- **2026-12-09, версія `1796807027-7bdb`** — цитата у своїй бульбашці: тло `rgba(0, 0, 0, 0.14)` в обох темах замість білого `rgba(255, 255, 255, 0.16)` / `0.14` (`Chats` у `LOOKS.ink`, `MobileChats`, таблиця tokens і зразок на `Components`). На білому склі текст цитати мав 4.0:1 у світлій темі; із затемненням автор 6.5 / 6.9, текст 5.2 / 5.5 (рішення власника, етап 8).
+- **2026-12-09, версія `1796804964-1b59`** — варіант A «Solid outgoing bubbles» і «Tabs under search» (етап 8 плану):
+  - нові артборди на сторінці Variants (`VariantInk`, `VariantThread`, `VariantPerson`, `NavTabs`, `NavRail`, `NavAvatar`), артборд `MainMenu` прибрано — тепер 60;
+  - `Chats`: перемикачі `character` і `navigation`; під пошуком — вкладки Chats (з лічильником), Contacts, Settings 44 / 14 / 600, поточна — колір accent text і лінія 2 акценту; у Contacts і Settings немає стрілки «назад», у Settings — вкладки без пошуку; рядок під відкритим меню повідомлення знову підсвічений (select row);
+  - тло розмови `#E1E8E5` без крапок; свої бульбашки `#0B7A75` / `#17756E` з білим текстом, час `#E6F6F3` / `#D9F0EC`, галочки й цитата білі; плашка дати `#CBD6D2`; вхідна бульбашка в темній `#263334`; відкритий чат у списку — тло `#E2F1EE` / `#1F2C2D`, ім'я кольору тексту, прев'ю й час `#4D6662` / `#93A4A1`, галочки й лічильник звичайних кольорів;
+  - заголовки розділів (налаштування, Forward to, пікер емодзі) — 14 / 600 muted звичайними літерами, а не 14 / 700 великими кольору акценту;
+  - `Main`, `SignUp`: вітрина без крапок, суцільні бульбашки, текст і статуси `#4D6662`;
+  - `MobileChats`: ті самі кольори й заголовки; круглі радіуси скрізь записано як `999px`;
+  - `Components`: таблиця tokens (нові `--chat-bubble-out-meta`, `--chat-bubble-out-tick`, без `--chat-pattern`), блок «Tab · desktop sidebar 44» зі станами, шапки й підписи під вкладки.
 
 - **2026-11-11, версія `1794402063-6a66`** — `Components`, таблиця tokens: новий рядок `--chat-on-avatar` (`#FFFFFF` в обох темах) — ініціали на кольорових аватарах і бульбашка в знаку `Logo` (етап 7).
 - **2026-11-11, версія `1794394320-3072`** — канвас підтягнуто до етапу 6 (дії з повідомленнями, діалоги, toast-и) і виправлених Minor його рев'ю:
