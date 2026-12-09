@@ -31,7 +31,8 @@ import type { CSSVariablesResolver, MantineColorsTuple } from '@mantine/core';
 //   chip → --chat-date-chip, online → --chat-online, danger → --chat-danger, danger soft → --chat-danger-soft,
 //   danger solid → --chat-danger-solid, hover → --chat-hover, pressed → --chat-pressed, disabled → --chat-disabled-bg.
 // Чого в палітрі немає (вхідна бульбашка, час і галочки в бульбашці, бейджі, toast, тіні, затемнення) —
-// з L / D у Chats.dc.html. Сіра галочка «надіслано» має колір часу в бульбашці.
+// з L / D у Chats.dc.html. Галочка «надіслано» окремого токена не має: у списку — колір часу (--chat-muted),
+// у своїй бульбашці — --chat-bubble-out-tick.
 // Вигляд — варіант A «Solid outgoing bubbles» (канвас, грудень 2026; перемикач character у Chats.dc.html): тло
 // розмови без візерунка, вихідна бульбашка — суцільний акцент з білим текстом, час і галочки в ній —
 // --chat-bubble-out-meta і --chat-bubble-out-tick; відкритий чат у списку — світле тло --chat-active.
@@ -68,7 +69,6 @@ const light = {
     '--chat-bubble-shadow': '0 1px 1.5px rgba(16, 32, 30, 0.10)',
     '--chat-quote-in': 'rgba(11, 122, 117, 0.08)',
     '--chat-quote-out': 'rgba(0, 0, 0, 0.14)',
-    '--chat-tick': '#4D6662',
     '--chat-tick-read': '#0B7A75',
     '--chat-badge': '#0B7A75',
     '--chat-badge-text': '#FFFFFF',
@@ -132,7 +132,6 @@ const dark: Record<ChatToken, string> = {
     '--chat-bubble-shadow': '0 1px 1.5px rgba(0, 0, 0, 0.35)',
     '--chat-quote-in': 'rgba(79, 209, 197, 0.10)',
     '--chat-quote-out': 'rgba(0, 0, 0, 0.14)',
-    '--chat-tick': '#9DB5B1',
     '--chat-tick-read': '#5FD9CC',
     '--chat-badge': '#3CC4B8',
     '--chat-badge-text': '#062220',

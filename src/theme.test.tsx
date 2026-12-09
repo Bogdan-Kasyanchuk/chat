@@ -79,7 +79,7 @@ describe('TOKENS', () => {
             '--chat-sidebar-bg', '--chat-bg',
             '--chat-bubble-in', '--chat-bubble-in-text', '--chat-bubble-out', '--chat-bubble-out-text', '--chat-bubble-meta',
             '--chat-bubble-out-meta', '--chat-bubble-out-tick',
-            '--chat-tick', '--chat-tick-read',
+            '--chat-tick-read',
             '--chat-badge', '--chat-badge-muted',
             '--chat-text', '--chat-muted', '--chat-accent-text', '--chat-danger',
             '--chat-online', '--chat-line', '--chat-hover', '--chat-active', '--chat-active-text', '--chat-date-chip', '--chat-date-chip-text'
@@ -118,6 +118,10 @@ describe('TOKENS', () => {
             '--chat-active-muted': '#93A4A1'
         });
         expect(Object.keys(TOKENS.light)).not.toContain('--chat-pattern');
+        // Сіра галочка в списку чатів має колір часу (--chat-muted), у своїй бульбашці — --chat-bubble-out-tick
+        for (const scheme of [ TOKENS.light, TOKENS.dark ]) {
+            expect(Object.keys(scheme)).not.toContain('--chat-tick');
+        }
     });
 
     // Цитата у своїй бульбашці: тло quote-out лягає на бульбашку, автор — колір тексту бульбашки, текст цитати —
