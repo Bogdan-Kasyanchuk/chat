@@ -9,7 +9,7 @@ type SettingsSectionProps = {
     children: ReactNode
 };
 
-// Розділ панелі налаштувань (артборди Settings, MobileSettings): заголовок 14 / 700 великими літерами кольору акценту
+// Розділ панелі налаштувань (артборди Settings, MobileSettings): заголовок 14 / 600 кольору muted
 const SettingsSection: FC<SettingsSectionProps> = ({ title, titleId, children }) => {
     const ownId = useId();
     const id = titleId ?? ownId;

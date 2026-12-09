@@ -1,0 +1,53 @@
+.tabs {
+    display: flex;
+    flex: none;
+    padding: 0 rem(10px);
+    border-bottom: 1px solid var(--chat-line);
+}
+
+/* Вкладка 44, текст 14 / 600; лінія 2 знизу — прозора, у поточної — акцент */
+.tab {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: rem(8px);
+    height: rem(44px);
+    border-bottom: 2px solid transparent;
+    border-radius: rem(8px) rem(8px) 0 0;
+    color: var(--chat-muted);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    box-sizing: border-box;
+
+    /* На сенсорних екранах :hover липне після дотику */
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--chat-hover);
+        }
+    }
+
+    &:active {
+        background-color: var(--chat-pressed);
+    }
+
+    &[aria-current='page'] {
+        border-bottom-color: var(--chat-accent);
+        color: var(--chat-accent-text);
+    }
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: rem(20px);
+    height: rem(20px);
+    padding: 0 rem(6px);
+    border-radius: rem(999px);
+    background-color: var(--chat-badge);
+    color: var(--chat-badge-text);
+    font-size: var(--mantine-font-size-xs);
+    font-weight: 700;
+    box-sizing: border-box;
+}

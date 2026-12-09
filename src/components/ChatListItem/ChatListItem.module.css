@@ -1,4 +1,5 @@
-/* Рядок чату з артборду Chats: радіус 12, відступ 10; відкритий чат — на тлі active, текст і позначки світлі */
+/* Рядок чату з артборду Chats: радіус 12, відступ 10; відкритий чат — на світлому тлі active, ім'я active text,
+   прев'ю й час active muted, галочки й лічильник — звичайних кольорів */
 .item {
     --presence-ring: var(--chat-sidebar-bg);
 
@@ -72,21 +73,8 @@
 .read {
     flex-shrink: 0;
     color: var(--chat-tick-read);
-
-    .item[data-active] & {
-        color: var(--chat-active-text);
-    }
 }
 
-/* На відкритому чаті лічильник інверсний: тло active text, цифри active. Mantine ставить --badge-bg
-   інлайн-стилем з токена, тож тут перевизначаються самі токени */
 .badge {
     flex-shrink: 0;
-
-    .item[data-active] & {
-        --chat-badge: var(--chat-active-text);
-        --chat-badge-text: var(--chat-active);
-        --chat-badge-muted: var(--chat-active-text);
-        --chat-badge-muted-text: var(--chat-active);
-    }
 }

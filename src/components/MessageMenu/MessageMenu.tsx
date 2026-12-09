@@ -47,8 +47,17 @@ const preventNativeMenu = (event: MouseEvent) => {
 // на телефоні — нижня панель MessageActionsSheet. Панель монтується лише відкритою: вікно з keydown-слухачем
 // на кожне повідомлення стрічці ні до чого
 const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSend, disabled = false, onAction, children }) => {
-    const { showContextMenu } = useContextMenu();
+    const { showContextMenu, isContextMenuVisible } = useContextMenu();
     const [ sheet, setSheet ] = useState<SheetState>('closed');
+    // Контекстне меню відкрите на цьому повідомленні: рядок підсвічується (артборд ContextMenu)
+    const [ menuOpen, setMenuOpen ] = useState(false);
+
+    // Меню одне на застосунок: щойно воно закрилось (пункт, Escape, клік повз), знімаємо підсвітку —
+    // під час рендеру, щоб наступне відкриття меню на іншому повідомленні не підсвітило й це
+    if (menuOpen && !isContextMenuVisible) {
+        setMenuOpen(false);
+    }
+
     const items = availableActions(message, canSend).map(action => ({
         key: action,
         title: ACTION_ITEMS[ action ].title,
@@ -65,7 +74,12 @@ const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSen
         setSheet('open');
     };
 
-    const open = isDesktop ? showMenu : openSheet;
+    const openMenu = (event: MouseEvent) => {
+        showMenu(event);
+        setMenuOpen(true);
+    };
+
+    const open = isDesktop ? openMenu : openSheet;
     const longPress = useLongPress(event => {
         // Слухаємо лише дотики (events: [ 'touch' ]), мишу обслуговує правий клік
         if ('touches' in event) {
@@ -73,6 +87,7 @@ const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSen
 
             if (isDesktop) {
                 showMenu(event);
+                setMenuOpen(true);
             } else {
                 setSheet('open');
             }
@@ -93,6 +108,7 @@ const MessageMenu: FC<MessageMenuProps> = ({ message, desktop: isDesktop, canSen
         <>
             <div
                 className={ classes.trigger }
+                data-menu-open={ menuOpen || undefined }
                 onContextMenu={ disabled ? preventNativeMenu : open }
                 { ...!disabled && longPress }
             >

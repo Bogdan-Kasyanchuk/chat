@@ -1,4 +1,4 @@
-/* Тло розмови з крапковим візерунком (артборди Main і SignUp; у темній — темне тло й візерунок) */
+/* Тло розмови без візерунка (артборди Main і SignUp; у темній — темне тло) */
 .root {
     display: flex;
     flex-direction: column;
@@ -6,8 +6,6 @@
     gap: rem(40px);
     padding: rem(40px) rem(60px);
     background-color: var(--chat-bg);
-    background-image: radial-gradient(circle at 1px 1px, var(--chat-pattern) 1px, transparent 0);
-    background-size: rem(22px) rem(22px);
     color: var(--chat-text);
 }
 
@@ -89,14 +87,23 @@
     margin-left: auto;
     color: var(--chat-bubble-meta);
     font-size: var(--mantine-font-size-xs);
+
+    .out & {
+        color: var(--chat-bubble-out-meta);
+    }
 }
 
 .read {
     color: var(--chat-tick-read);
+
+    .out & {
+        color: var(--chat-bubble-out-tick);
+    }
 }
 
+/* «Надіслано» — колір часу */
 .sent {
-    color: var(--chat-tick);
+    color: inherit;
 }
 
 .typing {
@@ -167,8 +174,9 @@
     font-size: var(--mantine-font-size-sm);
 }
 
+/* На канвасі — колір часу в бульбашці (#4D6662), трохи темніший за muted */
 .status {
-    color: var(--chat-muted);
+    color: var(--chat-bubble-meta);
 }
 
 .statusAccent {
@@ -191,6 +199,6 @@
 
 .text {
     margin: 0;
-    color: var(--chat-muted);
+    color: var(--chat-bubble-meta);
     font-size: var(--mantine-font-size-md);
 }

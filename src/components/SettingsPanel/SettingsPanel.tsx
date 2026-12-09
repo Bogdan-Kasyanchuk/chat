@@ -1,7 +1,6 @@
-import { ActionIcon, Text, Title } from '@mantine/core';
-import { IconArrowLeft } from '@tabler/icons-react';
+import { Text, Title } from '@mantine/core';
 import { useQuery } from 'convex/react';
-import type { FC, Ref } from 'react';
+import type { FC } from 'react';
 
 import AccountSettings from '@/components/AccountSettings';
 import AppearanceSettings from '@/components/AppearanceSettings';
@@ -13,15 +12,9 @@ import { api } from '@convex/_generated/api';
 
 import classes from './SettingsPanel.module.css';
 
-type SettingsPanelProps = {
-    onBack: () => void,
-    // Стрілка «назад» на десктопі: на неї переходить фокус, коли панель відкрили з меню
-    backRef?: Ref<HTMLButtonElement>
-};
-
 // Артборди Settings і MobileSettings: профіль, звуки, тема й акаунт у бічній панелі.
-// На десктопі — стрілка «Back to chats», на телефоні — заголовок екрана 32 (назад ведуть нижні вкладки)
-const SettingsPanel: FC<SettingsPanelProps> = ({ onBack, backRef }) => {
+// На десктопі над панеллю — вкладки бічної панелі, на телефоні — заголовок екрана 32 і нижні вкладки
+const SettingsPanel: FC = () => {
     const me = useQuery(api.users.me);
     const isDesktop = useIsDesktop();
 
@@ -30,21 +23,6 @@ const SettingsPanel: FC<SettingsPanelProps> = ({ onBack, backRef }) => {
             aria-label="Settings"
             className={ classes.panel }
         >
-            { isDesktop && (
-                <ActionIcon
-                    ref={ backRef }
-                    variant="subtle"
-                    color="gray"
-                    aria-label="Back to chats"
-                    className={ classes.back }
-                    onClick={ onBack }
-                >
-                    <IconArrowLeft
-                        size={ 22 }
-                        aria-hidden
-                    />
-                </ActionIcon>
-            ) }
             <div className={ classes.content }>
                 { !isDesktop && (
                     <Title

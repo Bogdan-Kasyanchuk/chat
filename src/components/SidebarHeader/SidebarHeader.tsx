@@ -7,8 +7,6 @@ import classes from './SidebarHeader.module.css';
 type SidebarHeaderProps = {
     // Заголовок екрана на телефоні (32 / 700); на десктопі його немає
     title?: string,
-    // Ліворуч від пошуку на десктопі: ☰ або «назад»
-    start?: ReactNode,
     // Праворуч від заголовка на телефоні: «New chat»
     end?: ReactNode,
     searchLabel: string,
@@ -17,9 +15,9 @@ type SidebarHeaderProps = {
     searchRef?: Ref<HTMLInputElement>
 };
 
-// Шапка бічної панелі (Chats, Contacts, MobileChats, MobileContacts): кнопка й пошук у рядок на десктопі,
-// заголовок над пошуком на телефоні. Пошук — поле field з радіусом 25
-const SidebarHeader: FC<SidebarHeaderProps> = ({ title, start, end, searchLabel, search, onSearch, searchRef }) => {
+// Шапка бічної панелі (Chats, Contacts, MobileChats, MobileContacts): на десктопі — лише пошук (вкладки під ним
+// ставить Sidebar), на телефоні — заголовок над пошуком. Пошук — поле field, кругле (25 на висоті 44)
+const SidebarHeader: FC<SidebarHeaderProps> = ({ title, end, searchLabel, search, onSearch, searchRef }) => {
     const input = (
         <TextInput
             ref={ searchRef }
@@ -46,7 +44,6 @@ const SidebarHeader: FC<SidebarHeaderProps> = ({ title, start, end, searchLabel,
     if (title === undefined) {
         return (
             <div className={ classes.row }>
-                { start }
                 { input }
             </div>
         );

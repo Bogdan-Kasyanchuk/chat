@@ -51,4 +51,8 @@
     font-size: var(--mantine-font-size-xs);
     color: var(--chat-bubble-meta);
     white-space: nowrap;
+
+    .preview[data-mine] & {
+        color: var(--chat-bubble-out-meta);
+    }
 }

@@ -20,15 +20,13 @@
     margin-top: rem(16px);
 }
 
-/* Заголовок розділу 14 / 700 великими літерами, акцент (як у SettingsSection) */
+/* Заголовок розділу 14 / 600 muted (як у SettingsSection) */
 .heading {
     margin: 0 rem(10px) rem(4px);
     font-size: var(--mantine-font-size-sm);
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.2;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--chat-accent-text);
+    color: var(--chat-muted);
 }
 
 .item {

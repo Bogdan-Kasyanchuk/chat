@@ -1,5 +1,5 @@
 import { ActionIcon } from '@mantine/core';
-import { IconArrowLeft, IconPencil } from '@tabler/icons-react';
+import { IconPencil } from '@tabler/icons-react';
 import { useQuery } from 'convex/react';
 import { type CSSProperties, type FC, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
@@ -8,9 +8,9 @@ import AddContactModal from '@/components/AddContactModal';
 import BottomTabs from '@/components/BottomTabs';
 import ChatList from '@/components/ChatList';
 import ContactsPanel from '@/components/ContactsPanel';
-import MainMenu from '@/components/MainMenu';
 import SettingsPanel from '@/components/SettingsPanel';
 import SidebarHeader from '@/components/SidebarHeader';
+import SidebarTabs from '@/components/SidebarTabs';
 import useIsDesktop from '@/hooks/useIsDesktop';
 import { unreadTotal } from '@/lib/unread';
 import type { SidebarView } from '@/types/sidebar';
@@ -26,7 +26,7 @@ const ACCENT_ICON = { '--ai-color': 'var(--chat-accent-text)' } as CSSProperties
 // Відкритий Add contact — запис в історії (?add=contact): системний «назад» закриває діалог чи екран телефона
 const ADD_PARAM = 'add';
 
-// Бічна панель: на десктопі розділи перемикає меню ☰ (контакти — зі стрілкою «назад»),
+// Бічна панель: на десктопі розділи перемикають вкладки під пошуком (у налаштуваннях — вкладки без пошуку),
 // на телефоні — нижні вкладки й заголовок екрана. Налаштування — панель на місці списку, розмова праворуч лишається
 const Sidebar: FC = () => {
     const isDesktop = useIsDesktop();
@@ -39,15 +39,13 @@ const Sidebar: FC = () => {
     const navigate = useNavigate();
     const adding = params.get(ADD_PARAM) === 'contact';
     const searchRef = useRef<HTMLInputElement>(null);
-    const backRef = useRef<HTMLButtonElement>(null);
-    // Кнопка, що перемкнула розділ (☰, «назад», «New chat»), зникає: фокус переходить у пошук нового розділу,
-    // а в налаштуваннях — на стрілку «назад»
+    // «New chat» зникає разом зі списком чатів: фокус переходить у пошук контактів
     const focusSearch = useRef(false);
 
     useEffect(() => {
         if (focusSearch.current) {
             focusSearch.current = false;
-            (view === 'settings' ? backRef : searchRef).current?.focus();
+            searchRef.current?.focus();
         }
     }, [ view ]);
 
@@ -58,10 +56,6 @@ const Sidebar: FC = () => {
         focusSearch.current = focus && isDesktop;
         setView(next);
         setSearch('');
-    };
-
-    const back = () => {
-        select('chats', true);
     };
 
     const addContact = () => {
@@ -105,72 +99,46 @@ const Sidebar: FC = () => {
         </ActionIcon>
     );
 
-    const desktopStart = view === 'chats'
+    const list = view === 'chats'
         ? (
-            <MainMenu
-                view={ view }
-                onSelect={ next => {
-                    select(next, true);
+            <ChatList
+                search={ search }
+                footer={ isDesktop ? newChat : undefined }
+                onAddContact={ addContact }
+            />
+        )
+        : (
+            <ContactsPanel
+                search={ search }
+                onAddContact={ addContact }
+                onOpened={ () => {
+                    select('chats');
                 } }
             />
-        )
-        : (
-            <ActionIcon
-                variant="subtle"
-                color="gray"
-                aria-label="Back to chats"
-                onClick={ back }
-            >
-                <IconArrowLeft
-                    size={ 22 }
-                    aria-hidden
-                />
-            </ActionIcon>
         );
 
-    const content = view === 'settings'
-        ? (
-            <SettingsPanel
-                backRef={ backRef }
-                onBack={ back }
-            />
-        )
-        : (
-            <>
+    // Вкладки десктопа стоять на тому самому місці в усіх розділах: інакше React перемонтує їх і натиснута вкладка
+    // втратить фокус. У налаштуваннях пошуку немає — вкладки зверху
+    return (
+        <aside className={ classes.sidebar }>
+            { view !== 'settings' && (
                 <SidebarHeader
                     title={ isDesktop ? undefined : TITLES[ view ] }
-                    start={ desktopStart }
                     end={ view === 'chats' ? newChat : undefined }
                     searchLabel={ view === 'chats' ? 'Search' : 'Search contacts' }
                     search={ search }
                     searchRef={ searchRef }
                     onSearch={ setSearch }
                 />
-                <div className={ classes.list }>
-                    { view === 'chats'
-                        ? (
-                            <ChatList
-                                search={ search }
-                                footer={ isDesktop ? newChat : undefined }
-                                onAddContact={ addContact }
-                            />
-                        )
-                        : (
-                            <ContactsPanel
-                                search={ search }
-                                onAddContact={ addContact }
-                                onOpened={ () => {
-                                    select('chats');
-                                } }
-                            />
-                        ) }
-                </div>
-            </>
-        );
-
-    return (
-        <aside className={ classes.sidebar }>
-            { content }
+            ) }
+            { isDesktop && (
+                <SidebarTabs
+                    view={ view }
+                    unread={ unread }
+                    onSelect={ select }
+                />
+            ) }
+            { view === 'settings' ? <SettingsPanel /> : <div className={ classes.list }>{ list }</div> }
             { !isDesktop && (
                 <BottomTabs
                     view={ view }

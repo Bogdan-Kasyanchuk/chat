@@ -29,7 +29,7 @@ describe('TOKENS', () => {
             [ '--chat-bubble-in-text', '--chat-bubble-in' ],
             [ '--chat-bubble-out-text', '--chat-bubble-out' ],
             [ '--chat-bubble-meta', '--chat-bubble-in' ],
-            [ '--chat-bubble-meta', '--chat-bubble-out' ],
+            [ '--chat-bubble-out-meta', '--chat-bubble-out' ],
             [ '--chat-date-chip-text', '--chat-date-chip' ],
             [ '--chat-active-text', '--chat-active' ],
             [ '--chat-text', '--chat-sidebar-bg' ],
@@ -54,9 +54,11 @@ describe('TOKENS', () => {
         const icons: Array<[ ChatToken, ChatToken ]> = [
             [ '--chat-toast-danger', '--chat-toast-bg' ],
             [ '--chat-toast-accent', '--chat-toast-bg' ],
-            [ '--chat-tick-read', '--chat-bubble-out' ],
-            [ '--chat-tick', '--chat-bubble-out' ],
-            [ '--chat-tick-read', '--chat-bubble-in' ]
+            [ '--chat-bubble-out-tick', '--chat-bubble-out' ],
+            [ '--chat-tick-read', '--chat-bubble-in' ],
+            // Галочки в списку чатів, і на відкритому чаті теж
+            [ '--chat-tick-read', '--chat-sidebar-bg' ],
+            [ '--chat-tick-read', '--chat-active' ]
         ];
 
         for (const [ icon, bg ] of icons) {
@@ -74,8 +76,9 @@ describe('TOKENS', () => {
 
     test('every token from the plan exists and lives under the --chat- prefix', () => {
         const required: ChatToken[] = [
-            '--chat-sidebar-bg', '--chat-bg', '--chat-pattern',
+            '--chat-sidebar-bg', '--chat-bg',
             '--chat-bubble-in', '--chat-bubble-in-text', '--chat-bubble-out', '--chat-bubble-out-text', '--chat-bubble-meta',
+            '--chat-bubble-out-meta', '--chat-bubble-out-tick',
             '--chat-tick', '--chat-tick-read',
             '--chat-badge', '--chat-badge-muted',
             '--chat-text', '--chat-muted', '--chat-accent-text', '--chat-danger',
@@ -84,6 +87,37 @@ describe('TOKENS', () => {
 
         expect(Object.keys(TOKENS.light)).toEqual(expect.arrayContaining(required));
         expect(Object.keys(TOKENS.light).every(key => key.startsWith('--chat-'))).toBe(true);
+    });
+
+    // Варіант A «Solid outgoing bubbles» (канвас 2026-12, таблиця tokens на Components): тло розмови без
+    // візерунка, вихідна бульбашка — суцільний акцент з білим текстом, відкритий чат у списку — світле тло
+    test('variant A: solid outgoing bubbles, plain conversation background, a light open chat', () => {
+        expect(TOKENS.light).toMatchObject({
+            '--chat-bg': '#E1E8E5',
+            '--chat-bubble-out': '#0B7A75',
+            '--chat-bubble-out-text': '#FFFFFF',
+            '--chat-bubble-out-meta': '#E6F6F3',
+            '--chat-bubble-out-tick': '#FFFFFF',
+            '--chat-quote-out': 'rgba(255, 255, 255, 0.16)',
+            '--chat-date-chip': '#CBD6D2',
+            '--chat-active': '#E2F1EE',
+            '--chat-active-text': '#16201F',
+            '--chat-active-muted': '#4D6662'
+        });
+        expect(TOKENS.dark).toMatchObject({
+            '--chat-bg': '#0E1415',
+            '--chat-bubble-in': '#263334',
+            '--chat-bubble-out': '#17756E',
+            '--chat-bubble-out-text': '#FFFFFF',
+            '--chat-bubble-out-meta': '#D9F0EC',
+            '--chat-bubble-out-tick': '#FFFFFF',
+            '--chat-quote-out': 'rgba(255, 255, 255, 0.14)',
+            '--chat-date-chip': '#1C2728',
+            '--chat-active': '#1F2C2D',
+            '--chat-active-text': '#E6EDEC',
+            '--chat-active-muted': '#93A4A1'
+        });
+        expect(Object.keys(TOKENS.light)).not.toContain('--chat-pattern');
     });
 
     // Кільце фокусу поля з помилкою — dangerRing з об'єктів L / D у Chats.dc.html

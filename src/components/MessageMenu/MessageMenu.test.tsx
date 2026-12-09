@@ -69,6 +69,24 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
+// Канвас (ContextMenu): повідомлення під відкритим меню підсвічене тлом select row, доки меню не закриється
+test('the message under an open context menu is marked until the menu closes', async () => {
+    renderMenu({ desktop: true });
+
+    const trigger = screen.getByText('Hello').parentElement as HTMLElement;
+
+    expect(trigger.hasAttribute('data-menu-open')).toBe(false);
+
+    fireEvent.contextMenu(screen.getByText('Hello'));
+
+    expect(trigger.hasAttribute('data-menu-open')).toBe(true);
+
+    await userEvent.setup().keyboard('{Escape}');
+
+    expect(screen.queryByRole('button', { name: 'Reply' })).toBeNull();
+    expect(trigger.hasAttribute('data-menu-open')).toBe(false);
+});
+
 test('MessageMenu opens on right click with every action for my message', async () => {
     const onAction = renderMenu({ desktop: true });
 

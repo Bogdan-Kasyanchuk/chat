@@ -115,6 +115,10 @@
 .forwarded {
     flex-basis: 100%;
     color: var(--chat-accent-text);
+
+    .bubble[data-mine] & {
+        color: var(--chat-bubble-out-text);
+    }
 }
 
 /* Цитата: лінія акценту 3 ліворуч, тло quote-in / quote-out */
@@ -144,12 +148,20 @@
 
     .bubble[data-mine] & {
         background-color: var(--chat-quote-out);
+
+        &::before {
+            background-color: var(--chat-bubble-out-text);
+        }
     }
 }
 
 .quoteAuthor {
     font-weight: 600;
     color: var(--chat-accent-text);
+
+    .bubble[data-mine] & {
+        color: var(--chat-bubble-out-text);
+    }
 }
 
 .quoteBody {
@@ -175,6 +187,11 @@
     color: var(--chat-bubble-meta);
     white-space: nowrap;
 
+    /* Під емодзі час — на плашці, а не на бульбашці */
+    .bubble[data-mine]:not([data-emoji-only]) & {
+        color: var(--chat-bubble-out-meta);
+    }
+
     /* Плашка часу під емодзі без бульбашки */
     &[data-chip] {
         margin-left: 0;
@@ -187,6 +204,10 @@
 
 .read {
     color: var(--chat-tick-read);
+
+    .bubble[data-mine]:not([data-emoji-only]) & {
+        color: var(--chat-bubble-out-tick);
+    }
 }
 
 .bubble[data-emoji-only] .body {

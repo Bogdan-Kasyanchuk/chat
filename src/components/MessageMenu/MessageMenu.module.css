@@ -6,6 +6,11 @@
     }
 }
 
+/* Повідомлення під відкритим контекстним меню — на тлі select row (рядок стрічки — перший нащадок обгортки) */
+.trigger[data-menu-open] > [data-message-id] {
+    background-color: var(--chat-select-row);
+}
+
 /* Артборд ContextMenu: 220, відступ 8, радіус 16, тло popover без рамки (Components → Menus) */
 .menu.menu {
     width: 220px;
